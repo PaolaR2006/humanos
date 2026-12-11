@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "humanos-familia",
+  "name": "HumanOS Familia",
+  "version": "1.0.0",
+  "description": "Mira en vivo lo que pide alguien que usa HumanOS con su cara y lo que sus agentes hicieron. Te avisa si pide ayuda.",
+  "author": "Equipo HumanOS",
+  "icon": "icon.svg",
+  "color": "#b8643f",
+  "category": "productivity",
+  "permissions": ["notify"],
+  "network": ["ntfy.sh"],
+  "sdk": 1,
+  "contributes": {
+    "panel": { "entry": "index.html", "scope": "workspace", "size": { "width": 380, "height": 520 } }
+  }
+}

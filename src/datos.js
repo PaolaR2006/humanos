@@ -38,3 +38,10 @@ export const PEDIDOS = [
 
 // A quién se avisa cuando la persona pide algo
 export const CUIDADOR = CONTACTOS.find((c) => c.id === "ana");
+
+// Nombre de la persona que usa HumanOS (así aparece en el panel de la familia)
+export const PERSONA = "Mamá";
+
+// Código de familia: une esta app con el panel "HumanOS Familia" en Deska.
+// Tiene que ser el mismo que se pone en los ajustes del panel.
+export const CODIGO_FAMILIA = "humanos-familia-demo-k7q2";

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HumanOS Familia</title>
+  <link rel="stylesheet" href="app.css">
+  <!-- Deska sirve el SDK dentro de cada panel. Va primero. -->
+  <script src="/__deska/sdk.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="panel" aria-busy="true">
+    <header class="cabeza">
+      <p class="kicker">HumanOS · familia</p>
+      <h1 id="titulo">Lo que pidió</h1>
+      <p class="estado" id="estado" aria-live="polite">Conectando…</p>
+    </header>
+
+    <section class="alerta" id="alerta" hidden role="alert">
+      <div>
+        <p class="alerta-kicker" id="alerta-hora">Pidió ayuda</p>
+        <p class="alerta-texto" id="alerta-texto"></p>
+      </div>
+      <button type="button" id="ya-voy">Ya voy</button>
+    </section>
+
+    <ol class="lista" id="lista" aria-label="Actividad de hoy"></ol>
+
+    <div class="vacio" id="vacio" hidden>
+      <p class="vacio-titulo">Todavía no hay actividad</p>
+      <p>Cuando <span class="nombre-persona">la persona</span> pida algo con HumanOS, aparecerá aquí al momento. Si pide ayuda, te llega una notificación.</p>
+      <button type="button" class="enlace" id="demo">Ver una demostración</button>
+    </div>
+
+    <footer class="pie">
+      <button type="button" class="enlace" id="ajustes-btn" aria-expanded="false" aria-controls="ajustes">Ajustes</button>
+      <span class="demo-aviso" id="demo-aviso" hidden>Demostración · <button type="button" class="enlace" id="salir-demo">salir</button></span>
+    </footer>
+
+    <form class="ajustes" id="ajustes" hidden>
+      <label>
+        <span>Nombre de la persona</span>
+        <input id="in-nombre" maxlength="30" autocomplete="off" placeholder="Mamá">
+      </label>
+      <label>
+        <span>Código de familia</span>
+        <input id="in-codigo" maxlength="64" autocomplete="off" spellcheck="false" placeholder="humanos-familia-…">
+        <small>El mismo código que tiene la app de HumanOS de la persona.</small>
+      </label>
+      <button type="submit" class="guardar">Guardar</button>
+    </form>
+
+    <p class="nota" id="nota" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>

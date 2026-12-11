@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMotor, useMotorEvento } from "../motor/useMotor.jsx";
 import { ejecutarIntencion } from "../agentes.js";
+import { avisarPedido } from "../familia.js";
 import { CONTACTOS, FRASES, DOCTORES, PEDIDOS, CUIDADOR } from "../datos.js";
 import Piedras from "../componentes/Piedras.jsx";
 import ListaTrazo from "../componentes/ListaTrazo.jsx";
@@ -100,12 +101,16 @@ export default function Intenciones({ sinCamara, onRecalibrar }) {
   async function trabajar(pedido) {
     setEstado({ id: "trabajando", pedido });
     setPasos([]);
+    const avisarFin = avisarPedido(pedido); // la familia lo ve en vivo en su panel de Deska
     try {
       const r = await ejecutarIntencion(pedido, (texto) => setPasos((ps) => [...ps, texto]));
       setResultado(r);
+      avisarFin(r);
       motor.decir(r.titulo);
     } catch (e) {
-      setResultado({ ok: false, titulo: "No se pudo", detalle: e.message });
+      const fallo = { ok: false, titulo: "No se pudo", detalle: e.message };
+      setResultado(fallo);
+      avisarFin(fallo);
     }
     setEstado({ id: "resultado", pedido });
     regresoAuto.current = setTimeout(inicio, 12000); // vuelve solo al menú
