@@ -46,7 +46,7 @@ En la primera calibración, el sistema eligió girar la cabeza a ambos lados. En
 
 ### Movimientos distintos para cada persona
 
-Con datos reales de integrantes del equipo: *sonreír* fue la peor señal para una persona (25/100) y la mejor para otra (100/100). *Levantar las cejas* falló para todas, porque las cejas se mueven al hablar. Ninguna persona recibió la misma combinación.
+Con datos reales de tres integrantes del equipo: *girar la cabeza* fue la mejor señal para una persona (100/100) y casi inútil para otra (15/100), que mueve mucho la cabeza sin querer. *Sonreír* fue la peor señal para una (25/100) y la mejor para otra (100/100). En la prueba de un minuto, el parpadeo de una persona se activó solo 7 veces, y el sistema no lo eligió. Ninguna persona recibió la misma combinación.
 
 ![El mismo sistema eligió movimientos distintos para cada persona](docs/grafica-personas.png)
 
