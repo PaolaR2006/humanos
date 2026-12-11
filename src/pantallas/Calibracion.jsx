@@ -57,6 +57,21 @@ export default function Calibracion({ onTerminar }) {
     <li key={s}><strong>{SENALES[s].instruccion}</strong> para <em>{ACCIONES[i]}</em></li>
   ));
 
+  // Si no hubo dos movimientos confiables, no seguimos como si nada
+  if ((fase === "resultado" || fase === "validado") && (perfil?.elegidas?.length ?? 0) < 2) {
+    return (
+      <main className="pantalla centrada">
+        <p className="kicker">Calibración</p>
+        <h1>No encontré dos movimientos confiables</h1>
+        <p className="lead">
+          Puede ser la luz o la distancia a la cámara. Ponte de frente, con luz delante de ti,
+          y hagamos la calibración otra vez. Haz cada movimiento de forma clara y sostenida.
+        </p>
+        <button className="primario" onClick={calibrar}>Calibrar de nuevo</button>
+      </main>
+    );
+  }
+
   if (fase === "resultado") {
     return (
       <main className="pantalla centrada">

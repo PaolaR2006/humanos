@@ -136,3 +136,5 @@ body[data-pantalla="laboratorio"] .boton-chico { color: #b3a18c; border-color: #
   .fila { font-size: 24px; }
   .lab { grid-template-columns: 1fr; }
 }
+
+.detalle-error { max-width: 760px; margin-top: 28px; text-align: left; white-space: pre-wrap; font: 12px "SF Mono", Menlo, monospace; color: var(--gris); background: var(--papel); border-radius: 12px; padding: 14px 16px; max-height: 200px; overflow: auto; }
