@@ -5,7 +5,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 export const CONTACTOS = [
-  { id: "mama", nombre: "Mamá" },
+  { id: "mama", nombre: "Daniela", detalle: "hija" },
   { id: "juan", nombre: "Juan", detalle: "hermano" },
   { id: "ana", nombre: "Ana", detalle: "cuidadora" },
   { id: "luis", nombre: "Luis", detalle: "amigo" },
@@ -21,8 +21,8 @@ export const FRASES = [
 ];
 
 export const DOCTORES = [
-  { id: "neuro", nombre: "Dra. López", detalle: "neurología", telefono: "+52 55 0000 0000" },
-  { id: "general", nombre: "Dr. Ramírez", detalle: "medicina general", telefono: "+52 55 0000 0001" },
+  { id: "neuro", nombre: "Dra. Vargas", detalle: "neurología", telefono: "+52 55 0000 0000" },
+  { id: "general", nombre: "Dr. Mendoza", detalle: "medicina general", telefono: "+52 55 0000 0001" },
   { id: "terapia", nombre: "Terapia física", detalle: "Centro Ser", telefono: "+52 55 0000 0002" },
 ];
 
@@ -40,7 +40,7 @@ export const PEDIDOS = [
 export const CUIDADOR = CONTACTOS.find((c) => c.id === "ana");
 
 // Nombre de la persona que usa HumanOS (así aparece en el panel de la familia)
-export const PERSONA = "Mamá";
+export const PERSONA = "Rosa";
 
 // Código de familia: une esta app con el panel "HumanOS Familia" en Deska.
 // Tiene que ser el mismo que se pone en los ajustes del panel.
