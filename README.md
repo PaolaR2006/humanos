@@ -1,8 +1,10 @@
 # HumanOS
 
-**Tu cuerpo, tu control.** HumanOS deja que una persona con discapacidad motriz pida cosas a un equipo de agentes de IA usando solo los movimientos de la cara que le funcionan, y recibe el resultado terminado: una cita agendada, un mensaje enviado, un aviso a su cuidadora.
+**Tu cuerpo, tu control.** HumanOS deja que una persona con discapacidad motriz pida cosas a un equipo de agentes de IA usando solo los movimientos de la cara que le funcionan, y recibe el resultado terminado: una cita agendada, un mensaje enviado, un aviso a su familia.
 
-Proyecto para el hackathon **"Agentes para todos"**.
+Proyecto para el hackathon **"Agentes para todos"** (Deskathon, diciembre 2026).
+
+🔗 **Pruébalo:** https://humanos-chi.vercel.app (Safari, Chrome o Edge en computadora, con cámara)
 
 ---
 
@@ -16,8 +18,9 @@ Y aunque la persona logre manejar la computadora, todavía tiene que hacer el tr
 
 1. **Aprende tu cuerpo (≈ 1.5 min).** Te pide algunos movimientos (cejas, ojos, boca, cabeza) y mide cuáles puedes hacer de forma confiable. Elige los dos mejores **para ti**: uno para *avanzar* y otro para *elegir*.
 2. **Se pone a prueba.** Te pide usar la computadora un minuto como siempre y revisa que ninguna señal se active sola. Si alguna falla, **aprende del error**: ajusta los umbrales o cambia de movimiento, y te pide probar otra vez.
-3. **Con esos dos movimientos pides lo que necesitas.** Hacer una cita, mandar un mensaje, pedir algo o pedir ayuda.
-4. **Los agentes hacen el trabajo completo.** Redactan el mensaje y lo envían, llaman al consultorio y negocian el horario, guardan la cita en tu calendario. Tú ves cada paso en pantalla.
+3. **Con esos dos movimientos pides lo que necesitas.** Hacer una cita, mandar un mensaje, pedir algo o pedir ayuda. Las acciones importantes piden confirmación.
+4. **Los agentes hacen el trabajo completo.** Para una cita, un agente de voz llama al consultorio, negocia el horario según tu calendario y la agenda. Tú ves la conversación en vivo.
+5. **Tu familia se entera en Deska.** El panel **HumanOS Familia** muestra en vivo lo que pediste y lo que hicieron los agentes, y le manda una notificación si pides ayuda.
 
 ## La parte de ciencia de datos
 
@@ -35,11 +38,35 @@ La calibración es un pequeño modelo personalizado por usuario:
 - Los dos movimientos elegidos tienen el mejor puntaje **y no se confunden entre sí**.
 - La **validación** usa datos nuevos (un minuto de uso real), como el conjunto de prueba de un modelo. Si falla, esos datos se suman como ruido de fondo y el perfil se recalcula.
 
-En nuestras pruebas, la primera calibración eligió girar la cabeza a ambos lados. En la validación, el giro a la derecha se activó solo una vez (la persona volteó sin querer); el sistema lo reemplazó por *abrir la boca* y la segunda prueba dio **0 activaciones accidentales en 61 s**.
+### Aprende de sus errores
+
+En la primera calibración, el sistema eligió girar la cabeza a ambos lados. En la prueba de un minuto, el giro a la derecha se activó solo una vez (la persona volteó sin querer); el sistema lo reemplazó por *abrir la boca* y la segunda prueba dio **0 activaciones accidentales en 61 s**.
+
+![Un minuto de uso normal cambió las señales elegidas](docs/grafica-calibracion.png)
+
+### Movimientos distintos para cada persona
+
+Con datos reales de integrantes del equipo: *sonreír* fue la peor señal para una persona (25/100) y la mejor para otra (100/100). *Levantar las cejas* falló para todas, porque las cejas se mueven al hablar. Ninguna persona recibió la misma combinación.
+
+![El mismo sistema eligió movimientos distintos para cada persona](docs/grafica-personas.png)
+
+> Son pruebas con personas del equipo, sin discapacidad motriz. Falta validar con usuarias reales.
+
+## Integración con Deska
+
+El panel de la comunidad **HumanOS Familia** ([`deska-panel/humanos-familia`](deska-panel/humanos-familia)) corre en el lienzo de Deska:
+
+- Muestra en vivo cada pedido y su estado (en curso, hecho, no se pudo).
+- Si la persona pide ayuda, aparece una alerta con el botón «Ya voy» y llega una notificación de Deska.
+- Se conecta con la app mediante un **código de familia** (canal de [ntfy.sh](https://ntfy.sh)); el panel solo puede hablar con ese sitio.
+
+La cámara no puede usarse dentro de los paneles de Deska (por seguridad), así que la persona usa HumanOS en el navegador y su familia la acompaña desde Deska.
 
 ## Privacidad
 
-El video de la cámara **se procesa en el navegador** y no se envía a ningún servidor. Solo se guardan números (las métricas de calibración) en el propio navegador.
+- El video de la cámara **se procesa en el navegador** y no se envía a ningún servidor. Solo se guardan números (las métricas de calibración) en el propio navegador.
+- Los avisos a la familia viajan por un canal de ntfy.sh identificado por el código de familia. Para la demo es un canal público; en producción iría un servidor propio con acceso privado.
+- Las llaves de los servicios (Vapi, NuTalk, Telegram) viven en un archivo `.env` que no se sube al repositorio.
 
 ## Estado del proyecto
 
@@ -47,11 +74,16 @@ El video de la cámara **se procesa en el navegador** y no se envía a ningún s
 |---|---|
 | Detección de señales, calibración, validación y aprendizaje | ✅ Funciona |
 | Interfaz: calibración guiada, práctica, menú y submenús | ✅ Funciona |
-| Agentes (llamadas, mensajes, calendario) | 🚧 En integración; hoy la interfaz usa una simulación |
+| Cita médica: llamada del agente de voz (Vapi) con transcripción en vivo | ✅ Funciona (llamada por navegador) |
+| Panel HumanOS Familia en Deska, con notificaciones | ✅ Funciona · enviado a revisión de Deska |
+| Llamada por teléfono real (NuTalk) | 🚧 Script listo en `backend/`, falta conectarlo a la app |
+| Mensajes por Telegram | 🚧 Script listo en `backend/`, falta conectarlo a la app (hoy la app lo simula) |
 
 ## Probarlo
 
-Requisitos: [Node.js](https://nodejs.org) (versión LTS) y Chrome.
+**En línea:** https://humanos-chi.vercel.app
+
+**En tu computadora:** necesitas [Node.js](https://nodejs.org) (versión LTS).
 
 ```bash
 git clone https://github.com/PaolaR2006/humanos.git
@@ -60,19 +92,32 @@ npm install
 npm run dev
 ```
 
-Abre en Chrome la dirección que aparece (normalmente http://localhost:5173) y da permiso a la cámara.
+Abre la dirección que aparece (normalmente http://localhost:5173) y da permiso a la cámara.
 
-- **Sin cámara:** en la pantalla de inicio, si la cámara falla, elige "Seguir con teclado": `→` = avanzar, `Enter` = elegir.
+- **Sin cámara:** en la pantalla de inicio, si la cámara falla, elige «Seguir con teclado»: `→` = avanzar, `Enter` = elegir.
 - **Modo técnico:** botón abajo a la izquierda. Muestra las señales en vivo, las métricas, la matriz de activación cruzada y permite descargar los datos.
+- **Panel de Deska:** en Deska, Marketplace → My panels → Create a panel → Load a folder → `deska-panel/humanos-familia`.
 
 > La cámara solo funciona en `localhost` o en sitios con HTTPS.
 
+### Agentes del backend
+
+Los scripts de `backend/` usan Python 3 y leen sus llaves de `backend/.env`:
+
+| Script | Qué hace | Variables |
+|---|---|---|
+| `main.py` | Crea una llamada web con el asistente de Vapi | `VAPI_API_KEY`, `VAPI_ASSISTANT_ID` |
+| `nutalk_agent.py` | Hace una llamada telefónica de prueba con NuTalk | `NUTALK_API_KEY`, `NUTALK_CHANNEL_ID`, `NUTALK_TEST_PHONE` |
+| `telegram_agent.py` | Envía un mensaje predefinido por Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
+
 ## Tecnología
 
-- **React + Vite**
+- **React + Vite**, publicado en **Vercel**
 - **MediaPipe Face Landmarker**: detección de la cara y de 52 expresiones faciales en el navegador
+- **Vapi**: agente de voz que llama y agenda citas
+- **NuTalk** y **Telegram**: llamadas telefónicas y mensajes (backend en Python)
+- **Deska**: panel de la comunidad para la familia
 - **Web Speech API**: instrucciones en voz alta
-- **Agentes de IA y voz telefónica**: en integración
 
 ## Estructura
 
@@ -82,8 +127,12 @@ src/
   motor/useMotor.jsx         Conexión del motor con React
   pantallas/                 Inicio, Calibración, Práctica, Intenciones, Modo técnico
   componentes/               Piedras (menú), Lista con trazo (submenús), Íconos
-  agentes.js                 Conexión con los agentes (hoy simulada)
-  datos.js                   Contactos, frases, doctores y horarios de la demo
+  agentes.js                 Conexión con los agentes (llamada Vapi; el resto simulado)
+  familia.js                 Avisos al panel de Deska
+  datos.js                   Contactos, frases, doctores y código de familia de la demo
+backend/                     Agentes en Python: Vapi, NuTalk, Telegram
+deska-panel/humanos-familia  Panel de la comunidad para Deska
+docs/                        Gráficas de la calibración
 ```
 
 Los parámetros de la calibración (duración del reposo, de la validación, límites) están en `CONFIG`, dentro de `src/motor/humanos-senales.js`.
