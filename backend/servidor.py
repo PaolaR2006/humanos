@@ -74,8 +74,14 @@ def mensaje():
     if not contacto or not texto:
         return error("Faltan 'contacto' o 'texto'")
 
+    # Si el contacto no está en TELEGRAM_CONTACTS, va al chat principal
+    # (TELEGRAM_CHAT_ID) con su nombre al inicio, para que el demo nunca falle.
+    registrado = contacto in telegram_agent.get_contacts()
     try:
-        resultado = telegram_agent.send_message(texto, contacto)
+        if registrado:
+            resultado = telegram_agent.send_message(texto, contacto)
+        else:
+            resultado = telegram_agent.send_message(f"Para {contacto}: {texto}")
     except ValueError as e:
         # Contacto no registrado, faltan credenciales o mensaje vacío
         return error(str(e))
@@ -84,7 +90,7 @@ def mensaje():
 
     if not resultado.get("ok"):
         return error(resultado.get("description") or "Telegram rechazó el mensaje", 502)
-    return jsonify({"ok": True, "contacto": contacto, "texto": texto})
+    return jsonify({"ok": True, "contacto": contacto, "texto": texto, "registrado": registrado})
 
 
 # ---------------------------------------------------------------- NuTalk

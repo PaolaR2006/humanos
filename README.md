@@ -76,7 +76,7 @@ La cámara no puede usarse dentro de los paneles de Deska (por seguridad), así 
 | Interfaz: calibración guiada, práctica, menú y submenús | ✅ Funciona |
 | Cita médica: el agente de voz (Vapi) llama, revisa disponibilidad y agenda en Cal.com, con transcripción en vivo | ✅ Funciona (llamada por navegador) |
 | Panel HumanOS Familia en Deska, con notificaciones | ✅ Funciona · enviado a revisión de Deska |
-| Mensajes por Telegram | 🚧 Agente y servidor listos en `backend/`, falta conectarlo a la app (hoy la app lo simula) |
+| Mensajes por Telegram | ✅ Mensaje, pedir y ayuda llegan por Telegram cuando `backend/servidor.py` está prendido; si no, la familia lo ve en Deska |
 
 **Siguiente paso:** que el mismo agente llame a un teléfono real. Lo exploramos con NuTalk (`backend/nutalk_agent.py`), pero para la demo nos quedamos con la llamada por navegador de Vapi.
 
@@ -145,7 +145,7 @@ src/
   motor/useMotor.jsx         Conexión del motor con React
   pantallas/                 Inicio, Calibración, Práctica, Intenciones, Modo técnico
   componentes/               Piedras (menú), Lista con trazo (submenús), Íconos
-  agentes.js                 Conexión con los agentes (llamada Vapi; el resto simulado)
+  agentes.js                 Conexión con los agentes (llamada Vapi + Telegram por el servidor)
   familia.js                 Avisos al panel de Deska
   datos.js                   Contactos, frases, doctores y código de familia de la demo
 backend/                     Servidor y agentes en Python: Vapi, Telegram (y NuTalk, experimental)

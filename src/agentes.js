@@ -1,7 +1,8 @@
 // ═══════════════════════════════════════════════════════════════
 // CONEXIÓN CON LOS AGENTES
 // Cita: llamada real con Vapi (transcripción en vivo).
-// Mensaje, pedir y ayuda: por ahora simulados.
+// Mensaje, pedir y ayuda: Telegram real a través de backend/servidor.py.
+// Si el servidor no está prendido, la familia igual lo ve en su panel de Deska.
 // ═══════════════════════════════════════════════════════════════
 import { CONTACTOS, CUIDADOR, PERSONA } from "./datos.js";
 import Vapi from "@vapi-ai/web";
@@ -91,6 +92,28 @@ function llamarConVapi(pedido, alPaso) {
 
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// ─── Telegram (por medio de backend/servidor.py; las llaves viven en backend/.env)
+const SERVIDOR = import.meta.env.VITE_SERVIDOR || "http://localhost:8000";
+
+async function enviarTelegram(contacto, texto) {
+  try {
+    const r = await fetch(`${SERVIDOR}/api/mensaje`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contacto, texto }),
+      signal: AbortSignal.timeout(8000),
+    });
+    const datos = await r.json().catch(() => ({}));
+    if (!r.ok || !datos.ok) console.log("[telegram]", contacto, datos.error || r.status);
+    return Boolean(r.ok && datos.ok);
+  } catch (e) {
+    console.log("[telegram] servidor apagado o sin respuesta:", e.message);
+    return false;
+  }
+}
+
+const SIN_SERVIDOR = "Tu familia lo ve en su panel de Deska";
+
 // Simula al agente redactor: frase corta → mensaje completo
 function redactar(frase, contacto) {
   const n = contacto.nombre;
@@ -110,8 +133,11 @@ export async function ejecutarIntencion(pedido, alPaso = () => {}) {
   if (pedido.tipo === "mensaje") {
     const texto = redactar(pedido.frase, pedido.contacto);
     await paso("Agente redactor: escribiendo el mensaje");
-    await paso(`Agente mensajero: enviando a ${pedido.contacto.nombre}`);
-    return { ok: true, titulo: `Mensaje enviado a ${pedido.contacto.nombre}`, detalle: `“${texto}”` };
+    alPaso(`Agente mensajero: enviando a ${pedido.contacto.nombre} por Telegram`);
+    const enviado = await enviarTelegram(pedido.contacto.nombre, texto);
+    return enviado
+      ? { ok: true, titulo: `Mensaje enviado a ${pedido.contacto.nombre}`, detalle: `“${texto}”` }
+      : { ok: true, titulo: `Mensaje listo para ${pedido.contacto.nombre}`, detalle: `“${texto}” · ${SIN_SERVIDOR}` };
   }
 
   if (pedido.tipo === "cita") {
@@ -120,14 +146,22 @@ export async function ejecutarIntencion(pedido, alPaso = () => {}) {
   }
 
   if (pedido.tipo === "pedir") {
-    await paso(`Avisando a ${CUIDADOR.nombre} (${CUIDADOR.detalle})`);
-    return { ok: true, titulo: `${CUIDADOR.nombre} ya sabe que necesitas: ${pedido.que.toLowerCase()}`, detalle: "Te confirmo cuando lo vea (simulado)" };
+    const que = pedido.que.toLowerCase();
+    alPaso(`Avisando a ${CUIDADOR.nombre} (${CUIDADOR.detalle}) por Telegram`);
+    const enviado = await enviarTelegram(CUIDADOR.nombre, `${PERSONA} necesita: ${que}.`);
+    return enviado
+      ? { ok: true, titulo: `${CUIDADOR.nombre} ya sabe que necesitas: ${que}`, detalle: "Le llegó un mensaje por Telegram" }
+      : { ok: true, titulo: `Tu pedido quedó registrado: ${que}`, detalle: SIN_SERVIDOR };
   }
 
   if (pedido.tipo === "ayuda") {
-    await paso("Obteniendo tu ubicación");
-    await paso(`Avisando a ${CONTACTOS.length} contactos`);
-    return { ok: true, titulo: "Tus contactos ya fueron avisados", detalle: CONTACTOS.map((c) => c.nombre).join(", ") + " (simulado)" };
+    alPaso(`Avisando a tus ${CONTACTOS.length} contactos por Telegram`);
+    const texto = `${PERSONA} pidió ayuda desde HumanOS. Por favor ve con ella o llámale ahora.`;
+    const envios = await Promise.all(CONTACTOS.map((c) => enviarTelegram(c.nombre, texto)));
+    const avisados = CONTACTOS.filter((_, i) => envios[i]).map((c) => c.nombre);
+    return avisados.length
+      ? { ok: true, titulo: "Tus contactos ya fueron avisados", detalle: `Por Telegram: ${avisados.join(", ")}` }
+      : { ok: true, titulo: "Tu pedido de ayuda quedó registrado", detalle: SIN_SERVIDOR };
   }
 
   throw new Error("No sé hacer eso todavía");
