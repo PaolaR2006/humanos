@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Medical Assistant</title>
+</head>
+
+<body>
+
+    <h1>Medical Assistant</h1>
+    <p>Inicia una conversacion con el asistente.</p>
+
+    <script
+        src="https://unpkg.com/@vapi-ai/client-sdk-react/dist/embed/widget.umd.js"
+        async>
+    </script>
+
+    <vapi-widget
+        public-key="e1704582-2dc3-4b80-be89-57abce39c143"
+        assistant-id="68ff00e1-c3d3-4b1b-bd18-06d67ab19414"
+        mode="voice"
+        theme="dark"
+        size="compact">
+    </vapi-widget>
+
+    <script>
+        const widget = document.querySelector("vapi-widget");
+
+        widget.addEventListener("call-start", () => {
+            console.log("Llamada iniciada");
+        });
+
+        widget.addEventListener("message", (event) => {
+            console.log("Mensaje:", event.detail);
+        });
+
+        widget.addEventListener("error", (event) => {
+            console.error("Error:", event.detail);
+        });
+    </script>
+
+</body>
+</html>
