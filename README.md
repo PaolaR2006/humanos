@@ -4,7 +4,7 @@
 
 Proyecto para el hackathon **"Agentes para todos"** (Deskathon, diciembre 2026).
 
-🔗 **Pruébalo:** https://humanos-chi.vercel.app (Safari, Chrome o Edge en computadora, con cámara)
+🔗 **Pruébalo:** https://humanos-chi.vercel.app (Safari, Chrome o Edge en computadora, con cámara) · con métricas de la calibración: https://humanos-chi.vercel.app/?tecnico
 
 ---
 
@@ -95,7 +95,7 @@ npm run dev
 Abre la dirección que aparece (normalmente http://localhost:5173) y da permiso a la cámara.
 
 - **Sin cámara:** en la pantalla de inicio, si la cámara falla, elige «Seguir con teclado»: `→` = avanzar, `Enter` = elegir.
-- **Modo técnico:** botón abajo a la izquierda. Muestra las señales en vivo, las métricas, la matriz de activación cruzada y permite descargar los datos.
+- **Modo técnico:** abre la app con `?tecnico` al final (https://humanos-chi.vercel.app/?tecnico) y aparece un botón abajo a la izquierda. Muestra las señales en vivo, las métricas, la matriz de activación cruzada y permite descargar los datos. Está escondido para que la persona usuaria vea una app limpia.
 - **Panel de Deska:** en Deska, Marketplace → My panels → Create a panel → Load a folder → `deska-panel/humanos-familia`.
 
 > La cámara solo funciona en `localhost` o en sitios con HTTPS.

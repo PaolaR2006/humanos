@@ -15,6 +15,8 @@ export default function App() {
   const [lab, setLab] = useState(false);
   const [sinCamara, setSinCamara] = useState(false);
   const [voz, setVoz] = useState(motor.vozActiva);
+  // El modo técnico solo aparece si la dirección lleva ?tecnico (para el jurado y el equipo)
+  const conTecnico = new URLSearchParams(window.location.search).has("tecnico");
 
   // Para que el CSS sepa en qué pantalla estamos (tamaño de la cámara, etc.)
   useEffect(() => { document.body.dataset.pantalla = lab ? "laboratorio" : pantalla; }, [pantalla, lab]);
@@ -54,7 +56,7 @@ export default function App() {
         </>
       )}
       <div className="esquina">
-        {pantalla !== "inicio" && !sinCamara && (
+        {conTecnico && pantalla !== "inicio" && !sinCamara && (
           <button className="boton-chico" onClick={() => setLab(!lab)}>{lab ? "Cerrar modo técnico" : "Modo técnico"}</button>
         )}
         <button className="boton-chico" onClick={() => { motor.setVoz(!voz); setVoz(!voz); }}>{voz ? "Voz: sí" : "Voz: no"}</button>
