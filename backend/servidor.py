@@ -37,6 +37,15 @@ ORIGENES = [
     "https://humanos-chi.vercel.app",
 ]
 
+# Contactos de la app (datos.js) -> contacto real de Telegram (TELEGRAM_CONTACTS en .env).
+# En el demo, cada integrante del equipo recibe los mensajes de un personaje.
+# Luis no tiene a nadie: sus mensajes van al chat principal (TELEGRAM_CHAT_ID).
+ALIAS = {
+    "Daniela": "Mariana",
+    "Juan": "Paola",
+    "Ana": "Anel",
+}
+
 app = Flask(__name__)
 CORS(app, origins=ORIGENES)
 
@@ -76,10 +85,12 @@ def mensaje():
 
     # Si el contacto no está en TELEGRAM_CONTACTS, va al chat principal
     # (TELEGRAM_CHAT_ID) con su nombre al inicio, para que el demo nunca falle.
-    registrado = contacto in telegram_agent.get_contacts()
+    registrados = telegram_agent.get_contacts()
+    destino = contacto if contacto in registrados else ALIAS.get(contacto)
+    registrado = destino in registrados
     try:
         if registrado:
-            resultado = telegram_agent.send_message(texto, contacto)
+            resultado = telegram_agent.send_message(texto, destino)
         else:
             resultado = telegram_agent.send_message(f"Para {contacto}: {texto}")
     except ValueError as e:
@@ -90,7 +101,7 @@ def mensaje():
 
     if not resultado.get("ok"):
         return error(resultado.get("description") or "Telegram rechazó el mensaje", 502)
-    return jsonify({"ok": True, "contacto": contacto, "texto": texto, "registrado": registrado})
+    return jsonify({"ok": True, "contacto": contacto, "texto": texto, "registrado": registrado, "destino": destino if registrado else "chat principal"})
 
 
 # ---------------------------------------------------------------- NuTalk
