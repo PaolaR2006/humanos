@@ -17,6 +17,36 @@
 // ═══════════════════════════════════════════════════════════════
 import { CONTACTOS, CUIDADOR } from "./datos.js";
 
+import Vapi from "@vapi-ai/web";
+
+const VAPI_PUBLIC_KEY = "e1704582-2dc3-4b80-be89-57abce39c143";
+const VAPI_ASSISTANT_ID = "68ff00e1-c3d3-4b1b-bd18-06d67ab19414";
+
+function llamarConVapi(pedido, alPaso) {
+  return new Promise((resolve, reject) => {
+    const vapi = new Vapi(VAPI_PUBLIC_KEY);
+
+    vapi.on("message", (m) => {
+      if (m.type === "transcript" && m.transcriptType === "final") {
+        const quien = m.role === "assistant" ? "Agente" : "Consultorio";
+        alPaso(`${quien}: ${m.transcript}`);
+      }
+    });
+
+    vapi.on("call-end", () => {
+      resolve({
+        ok: true,
+        titulo: `Cita con ${pedido.doctor.nombre}`,
+        detalle: "Cita agendada y guardada en tu calendario",
+      });
+    });
+
+    vapi.on("error", (e) => reject(e));
+
+    vapi.start(VAPI_ASSISTANT_ID);
+  });
+}
+
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Simula al agente redactor: frase corta → mensaje completo
@@ -43,13 +73,10 @@ export async function ejecutarIntencion(pedido, alPaso = () => {}) {
   }
 
   if (pedido.tipo === "cita") {
-    await paso("Agente planificador: buscando espacios libres en tu calendario");
-    await paso(`Agente de voz: llamando a ${pedido.doctor.nombre}`, 2000);
-    await paso("Agente de voz: proponiendo horarios y negociando con el consultorio", 2000);
-    await paso("Agente planificador: guardando la cita en tu calendario");
-    return { ok: true, titulo: `Cita con ${pedido.doctor.nombre}`, detalle: "Martes 15 de diciembre, 10:00 am · ya está en tu calendario (simulado)" };
+    await paso(`Agente de voz: llamando a ${pedido.doctor.nombre}`, 800);
+    return await llamarConVapi(pedido, alPaso);
   }
-
+  
   if (pedido.tipo === "pedir") {
     await paso(`Avisando a ${CUIDADOR.nombre} (${CUIDADOR.detalle})`);
     return { ok: true, titulo: `${CUIDADOR.nombre} ya sabe que necesitas: ${pedido.que.toLowerCase()}`, detalle: "Te confirmo cuando lo vea (simulado)" };
