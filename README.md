@@ -19,7 +19,7 @@ Y aunque la persona logre manejar la computadora, todavía tiene que hacer el tr
 1. **Aprende tu cuerpo (≈ 1.5 min).** Te pide algunos movimientos (cejas, ojos, boca, cabeza) y mide cuáles puedes hacer de forma confiable. Elige los dos mejores **para ti**: uno para *avanzar* y otro para *elegir*.
 2. **Se pone a prueba.** Te pide usar la computadora un minuto como siempre y revisa que ninguna señal se active sola. Si alguna falla, **aprende del error**: ajusta los umbrales o cambia de movimiento, y te pide probar otra vez.
 3. **Con esos dos movimientos pides lo que necesitas.** Hacer una cita, mandar un mensaje, pedir algo o pedir ayuda. Las acciones importantes piden confirmación.
-4. **Los agentes hacen el trabajo completo.** Para una cita, un agente de voz llama al consultorio, negocia el horario según tu calendario y la agenda. Tú ves la conversación en vivo.
+4. **Los agentes hacen el trabajo completo.** Para una cita, un agente de voz llama al consultorio, revisa la disponibilidad, confirma el horario y registra la cita en el calendario. Tú ves la conversación en vivo.
 5. **Tu familia se entera en Deska.** El panel **HumanOS Familia** muestra en vivo lo que pediste y lo que hicieron los agentes, y le manda una notificación si pides ayuda.
 
 ## La parte de ciencia de datos
@@ -66,7 +66,7 @@ La cámara no puede usarse dentro de los paneles de Deska (por seguridad), así 
 
 - El video de la cámara **se procesa en el navegador** y no se envía a ningún servidor. Solo se guardan números (las métricas de calibración) en el propio navegador.
 - Los avisos a la familia viajan por un canal de ntfy.sh identificado por el código de familia. Para la demo es un canal público; en producción iría un servidor propio con acceso privado.
-- Las llaves de los servicios (Vapi, NuTalk, Telegram) viven en un archivo `.env` que no se sube al repositorio.
+- Las llaves de los servicios (Vapi, Cal.com, Telegram) viven en un archivo `.env` o en la configuración de cada servicio, nunca en el repositorio.
 
 ## Estado del proyecto
 
@@ -74,10 +74,11 @@ La cámara no puede usarse dentro de los paneles de Deska (por seguridad), así 
 |---|---|
 | Detección de señales, calibración, validación y aprendizaje | ✅ Funciona |
 | Interfaz: calibración guiada, práctica, menú y submenús | ✅ Funciona |
-| Cita médica: llamada del agente de voz (Vapi) con transcripción en vivo | ✅ Funciona (llamada por navegador) |
+| Cita médica: el agente de voz (Vapi) llama, revisa disponibilidad y agenda en Cal.com, con transcripción en vivo | ✅ Funciona (llamada por navegador) |
 | Panel HumanOS Familia en Deska, con notificaciones | ✅ Funciona · enviado a revisión de Deska |
-| Llamada por teléfono real (NuTalk) | 🚧 Agente y servidor listos en `backend/`, falta conectarlo a la app |
 | Mensajes por Telegram | 🚧 Agente y servidor listos en `backend/`, falta conectarlo a la app (hoy la app lo simula) |
+
+**Siguiente paso:** que el mismo agente llame a un teléfono real. Lo exploramos con NuTalk (`backend/nutalk_agent.py`), pero para la demo nos quedamos con la llamada por navegador de Vapi.
 
 ## Probarlo
 
@@ -104,7 +105,7 @@ Abre la dirección que aparece (normalmente http://localhost:5173) y da permiso 
 
 Los agentes de `backend/` usan Python 3 y leen sus llaves de `backend/.env` (que no se sube al repositorio).
 
-**Servidor** (conecta la app con los agentes):
+**Servidor** (conecta la app con el agente de mensajes):
 
 ```bash
 cd backend
@@ -117,23 +118,22 @@ python servidor.py        # queda en http://localhost:8000
 | `GET /api/salud` | Revisa que el servidor esté encendido |
 | `GET /api/contactos` | Contactos de Telegram configurados |
 | `POST /api/mensaje` | `{"contacto", "texto"}` → envía el mensaje por Telegram |
-| `POST /api/cita` | `{"doctor", "paciente"}` → inicia la llamada telefónica con NuTalk |
-| `GET /api/cita/<id>` | Estado y transcripción de la llamada |
+| `POST /api/cita`, `GET /api/cita/<id>` | Experimental: llamada telefónica con NuTalk (no se usa en la demo) |
 
 **Scripts:**
 
 | Script | Qué hace | Variables |
 |---|---|---|
 | `main.py` | Crea una llamada web con el asistente de Vapi | `VAPI_API_KEY`, `VAPI_ASSISTANT_ID` |
-| `nutalk_agent.py` | Hace una llamada telefónica de prueba con NuTalk | `NUTALK_API_KEY`, `NUTALK_CHANNEL_ID`, `NUTALK_TEST_PHONE` |
+| `nutalk_agent.py` | Experimental: llamada telefónica de prueba con NuTalk | `NUTALK_API_KEY`, `NUTALK_CHANNEL_ID`, `NUTALK_TEST_PHONE` |
 | `telegram_agent.py` | Envía un mensaje por Telegram a un contacto | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_CONTACTS` |
 
 ## Tecnología
 
 - **React + Vite**, publicado en **Vercel**
 - **MediaPipe Face Landmarker**: detección de la cara y de 52 expresiones faciales en el navegador
-- **Vapi**: agente de voz que llama y agenda citas
-- **NuTalk** y **Telegram**: llamadas telefónicas y mensajes (backend en Python)
+- **Vapi** + **Cal.com**: agente de voz que llama, revisa disponibilidad y agenda citas
+- **Telegram**: mensajes a los contactos (backend en Python con Flask)
 - **Deska**: panel de la comunidad para la familia
 - **Web Speech API**: instrucciones en voz alta
 
@@ -148,7 +148,7 @@ src/
   agentes.js                 Conexión con los agentes (llamada Vapi; el resto simulado)
   familia.js                 Avisos al panel de Deska
   datos.js                   Contactos, frases, doctores y código de familia de la demo
-backend/                     Servidor y agentes en Python: Vapi, NuTalk, Telegram
+backend/                     Servidor y agentes en Python: Vapi, Telegram (y NuTalk, experimental)
 deska-panel/humanos-familia  Panel de la comunidad para Deska
 docs/                        Gráficas de la calibración
 ```
