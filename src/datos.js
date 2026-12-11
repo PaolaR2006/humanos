@@ -26,12 +26,7 @@ export const DOCTORES = [
   { id: "terapia", nombre: "Terapia física", detalle: "Centro Ser", telefono: "+52 55 0000 0002" },
 ];
 
-export const CUANDO = [
-  "Lo antes posible",
-  "Esta semana, en la mañana",
-  "Esta semana, en la tarde",
-  "La próxima semana",
-];
+// El horario de las citas lo decide el agente según el calendario (no se pregunta).
 
 export const PEDIDOS = [
   "Agua",

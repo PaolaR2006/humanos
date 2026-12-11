@@ -2,7 +2,7 @@
 // PANTALLA DE INTENCIONES (rol C)
 // Todo se maneja con dos acciones: "avanzar" (siguiente opción) y "elegir".
 //
-//   Menú (piedras) → listas con trazo (contacto, frase / doctor, cuándo / qué)
+//   Menú (piedras) → listas con trazo (contacto, frase / doctor / qué)
 //   → confirmar → agentes trabajando (pasos visibles) → resultado → menú
 //
 // Para agregar un flujo nuevo: una opción en MENU y sus pasos en vista().
@@ -10,7 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMotor, useMotorEvento } from "../motor/useMotor.jsx";
 import { ejecutarIntencion } from "../agentes.js";
-import { CONTACTOS, FRASES, DOCTORES, CUANDO, PEDIDOS, CUIDADOR } from "../datos.js";
+import { CONTACTOS, FRASES, DOCTORES, PEDIDOS, CUIDADOR } from "../datos.js";
 import Piedras from "../componentes/Piedras.jsx";
 import ListaTrazo from "../componentes/ListaTrazo.jsx";
 import Icono from "../componentes/Icono.jsx";
@@ -26,7 +26,7 @@ const REGRESAR = { id: "regresar", texto: "Regresar", icono: "regresar", regresa
 // Describe en palabras lo que se va a hacer (para la pantalla de confirmar)
 function resumen(p) {
   if (p.tipo === "mensaje") return `Mandarle a ${p.contacto.nombre}: “${p.frase}”`;
-  if (p.tipo === "cita") return `Cita con ${p.doctor.nombre}, ${p.cuando.toLowerCase()}`;
+  if (p.tipo === "cita") return `Pedir cita con ${p.doctor.nombre}. Tu agente elige el horario según tu calendario`;
   if (p.tipo === "pedir") return `Avisarle a ${CUIDADOR.nombre} que necesitas: ${p.que.toLowerCase()}`;
   if (p.tipo === "ayuda") return "Avisar a todos tus contactos que necesitas ayuda, con tu ubicación";
   return "";
@@ -66,10 +66,7 @@ export default function Intenciones({ sinCamara, onRecalibrar }) {
           (o) => ir({ id: "confirmar", pedido: { ...pedido, frase: o.dato } }));
       case "doctor":
         return lista("¿Con quién?", DOCTORES.map((d) => ({ id: d.id, texto: d.nombre, detalle: d.detalle, icono: "llamar", dato: d })),
-          (o) => ir({ id: "cuando", pedido: { ...pedido, doctor: o.dato } }));
-      case "cuando":
-        return lista("¿Cuándo?", CUANDO.map((c, i) => ({ id: `c${i}`, texto: c, dato: c })),
-          (o) => ir({ id: "confirmar", pedido: { ...pedido, cuando: o.dato } }));
+          (o) => ir({ id: "confirmar", pedido: { ...pedido, doctor: o.dato } }));
       case "que":
         return lista("¿Qué necesitas?", PEDIDOS.map((p, i) => ({ id: `p${i}`, texto: p, dato: p })),
           (o) => ir({ id: "confirmar", pedido: { ...pedido, que: o.dato } }));

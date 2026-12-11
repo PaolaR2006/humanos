@@ -8,7 +8,7 @@
 //   const r = await fetch("http://localhost:8000/api/intencion", {
 //     method: "POST",
 //     headers: { "Content-Type": "application/json" },
-//     body: JSON.stringify(pedido),          // { tipo, contacto, frase, doctor, cuando, que }
+//     body: JSON.stringify(pedido),          // { tipo, contacto, frase, doctor, que }
 //   });
 //   return await r.json();                    // { ok, titulo, detalle }
 //
@@ -43,9 +43,9 @@ export async function ejecutarIntencion(pedido, alPaso = () => {}) {
   }
 
   if (pedido.tipo === "cita") {
-    await paso(`Agente planificador: revisando tu calendario (${pedido.cuando.toLowerCase()})`);
+    await paso("Agente planificador: buscando espacios libres en tu calendario");
     await paso(`Agente de voz: llamando a ${pedido.doctor.nombre}`, 2000);
-    await paso("Agente de voz: negociando el horario", 2000);
+    await paso("Agente de voz: proponiendo horarios y negociando con el consultorio", 2000);
     await paso("Agente planificador: guardando la cita en tu calendario");
     return { ok: true, titulo: `Cita con ${pedido.doctor.nombre}`, detalle: "Martes 15 de diciembre, 10:00 am · ya está en tu calendario (simulado)" };
   }
