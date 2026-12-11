@@ -76,8 +76,8 @@ La cámara no puede usarse dentro de los paneles de Deska (por seguridad), así 
 | Interfaz: calibración guiada, práctica, menú y submenús | ✅ Funciona |
 | Cita médica: llamada del agente de voz (Vapi) con transcripción en vivo | ✅ Funciona (llamada por navegador) |
 | Panel HumanOS Familia en Deska, con notificaciones | ✅ Funciona · enviado a revisión de Deska |
-| Llamada por teléfono real (NuTalk) | 🚧 Script listo en `backend/`, falta conectarlo a la app |
-| Mensajes por Telegram | 🚧 Script listo en `backend/`, falta conectarlo a la app (hoy la app lo simula) |
+| Llamada por teléfono real (NuTalk) | 🚧 Agente y servidor listos en `backend/`, falta conectarlo a la app |
+| Mensajes por Telegram | 🚧 Agente y servidor listos en `backend/`, falta conectarlo a la app (hoy la app lo simula) |
 
 ## Probarlo
 
@@ -102,13 +102,31 @@ Abre la dirección que aparece (normalmente http://localhost:5173) y da permiso 
 
 ### Agentes del backend
 
-Los scripts de `backend/` usan Python 3 y leen sus llaves de `backend/.env`:
+Los agentes de `backend/` usan Python 3 y leen sus llaves de `backend/.env` (que no se sube al repositorio).
+
+**Servidor** (conecta la app con los agentes):
+
+```bash
+cd backend
+pip install -r requirements.txt
+python servidor.py        # queda en http://localhost:8000
+```
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /api/salud` | Revisa que el servidor esté encendido |
+| `GET /api/contactos` | Contactos de Telegram configurados |
+| `POST /api/mensaje` | `{"contacto", "texto"}` → envía el mensaje por Telegram |
+| `POST /api/cita` | `{"doctor", "paciente"}` → inicia la llamada telefónica con NuTalk |
+| `GET /api/cita/<id>` | Estado y transcripción de la llamada |
+
+**Scripts:**
 
 | Script | Qué hace | Variables |
 |---|---|---|
 | `main.py` | Crea una llamada web con el asistente de Vapi | `VAPI_API_KEY`, `VAPI_ASSISTANT_ID` |
 | `nutalk_agent.py` | Hace una llamada telefónica de prueba con NuTalk | `NUTALK_API_KEY`, `NUTALK_CHANNEL_ID`, `NUTALK_TEST_PHONE` |
-| `telegram_agent.py` | Envía un mensaje predefinido por Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
+| `telegram_agent.py` | Envía un mensaje por Telegram a un contacto | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_CONTACTS` |
 
 ## Tecnología
 
@@ -130,7 +148,7 @@ src/
   agentes.js                 Conexión con los agentes (llamada Vapi; el resto simulado)
   familia.js                 Avisos al panel de Deska
   datos.js                   Contactos, frases, doctores y código de familia de la demo
-backend/                     Agentes en Python: Vapi, NuTalk, Telegram
+backend/                     Servidor y agentes en Python: Vapi, NuTalk, Telegram
 deska-panel/humanos-familia  Panel de la comunidad para Deska
 docs/                        Gráficas de la calibración
 ```
