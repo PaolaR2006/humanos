@@ -108,7 +108,7 @@ La cámara no puede usarse dentro de los paneles de Deska (por seguridad), así 
 | Panel HumanOS Bitácora, con acciones para los agentes de Deska | ✅ Funciona con tareas de Deska · enviado a revisión (Dex lo podrá usar al publicarse) |
 | Mensaje, pedir algo y pedir ayuda por Telegram | ✅ Funciona con `backend/servidor.py` encendido; si está apagado, la app lo dice y la familia igual lo ve en Deska |
 
-**Siguientes pasos:** que el agente de voz llame a un teléfono real, que el servidor viva en internet (hoy corre en la computadora de la persona) y validar con usuarias reales.
+**Siguientes pasos:** comprar un número de teléfono en Vapi para que el agente llame a consultorios reales (hoy la llamada es por navegador), que el servidor viva en internet (hoy corre en la computadora de la persona) y validar con usuarias reales.
 
 Para llamar a un teléfono real exploramos NuTalk (`backend/nutalk_agent.py`), pero para la demo nos quedamos con la llamada por navegador de Vapi.
 
