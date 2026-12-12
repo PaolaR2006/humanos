@@ -149,7 +149,7 @@ python3 servidor.py       # queda en http://localhost:8000
 npm run dev               # http://localhost:5173
 ```
 
-`backend/.env` necesita `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` y `TELEGRAM_CONTACTS`, por ejemplo `{"Anel": "<chat id>", "Paola": "<chat id>", "Mariana": "<chat id>"}`. Cada persona tiene que escribirle «Hola» al bot antes, porque Telegram no deja que un bot inicie la conversación.
+`backend/.env` necesita `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` y `TELEGRAM_CONTACTS`, por ejemplo `{"Anel": "<chat id>", "Paola": "<chat id>", "Mariana": "<chat id>"}`. Cada persona tiene que escribirle «Hola» al bot (@AccessibilityHackathon2026_bot) antes, porque Telegram no deja que un bot inicie la conversación.
 
 En la demo, cada contacto de la app le llega a una integrante del equipo (`ALIAS` en `servidor.py`):
 
@@ -182,7 +182,7 @@ La app publicada en Vercel también puede usar el servidor si está encendido en
 - **React + Vite**, publicado en **Vercel**
 - **MediaPipe Face Landmarker**: detección de la cara y de 52 expresiones faciales en el navegador
 - **Vapi**: plataforma del agente de voz que llama, revisa disponibilidad y agenda citas. El agente usa Deepgram para transcribir, GPT-4.1 mini (OpenAI) como modelo y ElevenLabs (voz «Bella») para hablar
-- **Telegram**: mensajes y avisos a los contactos, por medio de un servidor en Python (Flask)
+- **Telegram**: mensajes y avisos a los contactos con el bot @AccessibilityHackathon2026_bot (creado con BotFather), por medio de un servidor en Python (Flask)
 - **Deska**: dos paneles de la comunidad, uno en vivo con notificaciones y otro con acciones para agentes (MCP)
 - **Web Speech API**: instrucciones en voz alta
 
