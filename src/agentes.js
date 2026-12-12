@@ -10,8 +10,8 @@ import Vapi from "@vapi-ai/web";
 const VAPI_PUBLIC_KEY = "e1704582-2dc3-4b80-be89-57abce39c143";
 const VAPI_ASSISTANT_ID = "68ff00e1-c3d3-4b1b-bd18-06d67ab19414";
 
-// Nombre de la herramienta del calendario en Vapi (B usa Cal.com)
-const HERRAMIENTA_CALENDARIO = "cal.com";
+// Herramienta de Vapi que registra la cita (p. ej. "Create Appointment")
+const HERRAMIENTA_CALENDARIO = /create[ _-]?(appointment|event|booking)|cal\.com/i;
 // Si la llamada no cuelga sola, la app la corta a los 3 minutos
 const LIMITE_LLAMADA_MS = 3 * 60 * 1000;
 // Da la cita por hecha si el agente dice en voz alta que quedó en el calendario
@@ -64,7 +64,7 @@ function llamarConVapi(pedido, alPaso) {
       } else if (typeof m.type === "string" && m.type.includes("tool")) {
         console.log("[vapi herramienta]", m);
         const texto = JSON.stringify(m).toLowerCase();
-        if (texto.includes(HERRAMIENTA_CALENDARIO.toLowerCase())) citaCreada = true;
+        if (HERRAMIENTA_CALENDARIO.test(texto)) citaCreada = true;
       }
     });
 
