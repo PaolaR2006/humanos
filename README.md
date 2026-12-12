@@ -24,7 +24,7 @@ Y aunque la persona logre manejar la computadora, todavía tiene que hacer el tr
    - **Mensaje:** eliges una frase corta («Ven, por favor») y un agente la convierte en un mensaje completo que llega por **Telegram** a tu contacto.
    - **Pedir algo:** tu cuidadora recibe por Telegram lo que necesitas.
    - **Pedir ayuda:** todos tus contactos reciben un aviso por Telegram al mismo tiempo.
-5. **Tu familia se entera en Deska.** El panel **HumanOS Familia** muestra en vivo lo que pediste y lo que hicieron los agentes, y le manda una notificación si pides ayuda.
+5. **Tu familia se entera en Deska.** El panel **HumanOS Familia** muestra en vivo lo que pediste y lo que hicieron los agentes, y le manda una notificación si pides ayuda. En el panel **HumanOS Bitácora**, la familia y los agentes de Deska anotan y consultan los cuidados del día.
 
 ## La parte de ciencia de datos
 
@@ -58,11 +58,36 @@ Con datos reales de tres integrantes del equipo: *girar la cabeza* fue la mejor 
 
 ## Integración con Deska
 
-El panel de la comunidad **HumanOS Familia** ([`deska-panel/humanos-familia`](deska-panel/humanos-familia)) corre en el lienzo de Deska:
+HumanOS tiene dos paneles de la comunidad para Deska. Son dos porque Deska no permite que un panel con acciones para agentes use internet, y el panel que recibe los pedidos en vivo sí lo necesita.
+
+### HumanOS Familia: lo que pide, en vivo
+
+[`deska-panel/humanos-familia`](deska-panel/humanos-familia)
 
 - Muestra en vivo cada pedido y su estado (en curso, hecho, no se pudo).
 - Si la persona pide ayuda, aparece una alerta con el botón «Ya voy» y llega una notificación de Deska.
 - Se conecta con la app mediante un **código de familia** (canal de [ntfy.sh](https://ntfy.sh)); el panel solo puede hablar con ese sitio.
+
+### HumanOS Bitácora: los cuidados del día, con acciones para agentes
+
+[`deska-panel/humanos-bitacora`](deska-panel/humanos-bitacora)
+
+La familia anota medicinas, comidas, ánimo y pendientes, y **los agentes de Deska también**, con las acciones del panel (MCP):
+
+| Acción | Tipo | Qué hace |
+|---|---|---|
+| `anotar` | escribir | Anota algo del cuidado (medicina, comida, cita, ánimo u otro) |
+| `agregar_pendiente` | escribir | Agrega un pendiente para la familia y quién lo hace |
+| `completar_pendiente` | escribir | Marca un pendiente como hecho |
+| `leer_bitacora` | leer | Devuelve las notas de las últimas 48 h y los pendientes |
+
+Se le habla a Deska en español normal, por ejemplo:
+
+- «Anota en la bitácora de Rosa que cenó sopa de verduras»
+- «Marca como hecho el pendiente de comprar baclofeno»
+- «Lee la bitácora de Rosa y prepárame un resumen para su cita con la Dra. Vargas» → [ejemplo de resumen](docs/ejemplo-resumen-cita.md)
+
+Cada nota que escribe un agente aparece con la etiqueta «agente». Las tareas de Deska pueden usar las cuatro acciones; Dex usa las de escribir cuando el panel está instalado desde el Marketplace. No usa internet: todo se guarda en la computadora.
 
 La cámara no puede usarse dentro de los paneles de Deska (por seguridad), así que la persona usa HumanOS en el navegador y su familia la acompaña desde Deska.
 
@@ -80,6 +105,7 @@ La cámara no puede usarse dentro de los paneles de Deska (por seguridad), así 
 | Interfaz: calibración guiada, práctica, menú y submenús | ✅ Funciona |
 | Cita médica: el agente de voz (Vapi) llama, revisa disponibilidad y registra la cita en el calendario, con transcripción en vivo | ✅ Funciona (llamada por navegador) |
 | Panel HumanOS Familia en Deska, con notificaciones | ✅ Funciona · enviado a revisión de Deska |
+| Panel HumanOS Bitácora, con acciones para los agentes de Deska | ✅ Funciona con tareas de Deska · enviado a revisión (Dex lo podrá usar al publicarse) |
 | Mensaje, pedir algo y pedir ayuda por Telegram | ✅ Funciona con `backend/servidor.py` encendido; si está apagado, la app lo dice y la familia igual lo ve en Deska |
 
 **Siguientes pasos:** que el agente de voz llame a un teléfono real, que el servidor viva en internet (hoy corre en la computadora de la persona) y validar con usuarias reales.
@@ -103,7 +129,7 @@ Abre la dirección que aparece (normalmente http://localhost:5173) y da permiso 
 
 - **Sin cámara:** en la pantalla de inicio, si la cámara falla, elige «Seguir con teclado»: `→` = avanzar, `Enter` = elegir.
 - **Modo técnico:** abre la app con `?tecnico` al final (https://humanos-chi.vercel.app/?tecnico) y aparece un botón abajo a la izquierda. Muestra las señales en vivo, las métricas, la matriz de activación cruzada y permite descargar los datos. Está escondido para que la persona usuaria vea una app limpia.
-- **Panel de Deska:** en Deska, Marketplace → My panels → Create a panel → Load a folder → `deska-panel/humanos-familia`.
+- **Paneles de Deska:** en Deska, Marketplace → My panels → Create a panel → Load a folder → `deska-panel/humanos-familia` y `deska-panel/humanos-bitacora`. Para la Bitácora, revisa que esté encendido «Your agents can use this panel's MCP» (Settings → Panels → HumanOS Bitácora). Luego abre una tarea en Deska y pide, por ejemplo, «Anota en la bitácora de Rosa que ya tomó su medicina».
 
 > La cámara solo funciona en `localhost` o en sitios con HTTPS.
 
@@ -157,7 +183,7 @@ La app publicada en Vercel también puede usar el servidor si está encendido en
 - **MediaPipe Face Landmarker**: detección de la cara y de 52 expresiones faciales en el navegador
 - **Vapi**: agente de voz que llama, revisa disponibilidad y agenda citas
 - **Telegram**: mensajes y avisos a los contactos, por medio de un servidor en Python (Flask)
-- **Deska**: panel de la comunidad para la familia
+- **Deska**: dos paneles de la comunidad, uno en vivo con notificaciones y otro con acciones para agentes (MCP)
 - **Web Speech API**: instrucciones en voz alta
 
 ## Estructura
@@ -172,8 +198,9 @@ src/
   familia.js                 Avisos al panel de Deska
   datos.js                   Contactos, frases, doctores y código de familia de la demo
 backend/                     Servidor y agentes en Python: Vapi, Telegram (y NuTalk, experimental)
-deska-panel/humanos-familia  Panel de la comunidad para Deska
-docs/                        Gráficas de la calibración
+deska-panel/humanos-familia  Panel de Deska: pedidos en vivo y avisos
+deska-panel/humanos-bitacora Panel de Deska: bitácora de cuidados con acciones para agentes
+docs/                        Gráficas de la calibración y un resumen de ejemplo hecho por un agente
 ```
 
 Los parámetros de la calibración (duración del reposo, de la validación, límites) están en `CONFIG`, dentro de `src/motor/humanos-senales.js`.

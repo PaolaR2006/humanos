@@ -1,0 +1,194 @@
+{
+  "schema": 1,
+  "id": "humanos-bitacora",
+  "name": "HumanOS Bitácora",
+  "version": "1.0.0",
+  "description": "Bitácora de cuidados de quien usa HumanOS: medicinas, comidas, ánimo y pendientes. Dex y tus agentes pueden anotar y consultar.",
+  "author": "Equipo HumanOS",
+  "icon": "icon.svg",
+  "color": "#879281",
+  "category": "productivity",
+  "permissions": [
+    "agent"
+  ],
+  "sdk": 8,
+  "contributes": {
+    "panel": {
+      "entry": "index.html",
+      "scope": "workspace",
+      "size": {
+        "width": 380,
+        "height": 560
+      }
+    }
+  },
+  "agent": {
+    "summary": "Bitácora de cuidados de una persona: anota cuidados y pendientes de la familia, y los consulta.",
+    "actions": [
+      {
+        "name": "anotar",
+        "description": "Anota en la bitácora algo que pasó en el cuidado de la persona: una medicina que tomó, una comida, una cita, cómo se siente u otra cosa.",
+        "kind": "write",
+        "input": {
+          "type": "object",
+          "properties": {
+            "texto": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "medicina",
+                "comida",
+                "cita",
+                "animo",
+                "otro"
+              ],
+              "maxLength": 20
+            }
+          },
+          "required": [
+            "texto",
+            "tipo"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "agregar_pendiente",
+        "description": "Agrega un pendiente para la familia, por ejemplo comprar una medicina, y opcionalmente quién se encarga.",
+        "kind": "write",
+        "input": {
+          "type": "object",
+          "properties": {
+            "texto": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "quien": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "texto"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "completar_pendiente",
+        "description": "Marca como hecho el primer pendiente sin terminar cuyo texto contiene las palabras dadas.",
+        "kind": "write",
+        "input": {
+          "type": "object",
+          "properties": {
+            "texto": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          "required": [
+            "texto"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "leer_bitacora",
+        "description": "Devuelve el nombre de la persona, las notas de cuidado de las últimas 48 horas y los pendientes de la familia.",
+        "kind": "read",
+        "input": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "persona": {
+              "type": "string",
+              "maxLength": 30
+            },
+            "notas": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "fecha": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "medicina",
+                      "comida",
+                      "cita",
+                      "animo",
+                      "otro"
+                    ],
+                    "maxLength": 20
+                  },
+                  "texto": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "origen": {
+                    "type": "string",
+                    "enum": [
+                      "familia",
+                      "agente"
+                    ],
+                    "maxLength": 20
+                  }
+                },
+                "required": [
+                  "fecha",
+                  "tipo",
+                  "texto",
+                  "origen"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "pendientes": {
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "texto": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "quien": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "hecho": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "texto",
+                  "quien",
+                  "hecho"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "persona",
+            "notas",
+            "pendientes"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}

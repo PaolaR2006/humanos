@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HumanOS Bitácora</title>
+  <link rel="stylesheet" href="app.css">
+  <!-- Deska sirve el SDK dentro de cada panel. Va primero. -->
+  <script src="/__deska/sdk.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="panel" aria-busy="true">
+    <header class="cabeza">
+      <p class="kicker">HumanOS · bitácora</p>
+      <h1 id="titulo">Bitácora de cuidados</h1>
+      <p class="estado" id="estado" aria-live="polite">Cargando…</p>
+    </header>
+
+    <section aria-labelledby="t-pendientes">
+      <h2 id="t-pendientes">Pendientes</h2>
+      <ul class="pendientes" id="pendientes"></ul>
+      <p class="vacio" id="sin-pendientes" hidden>Sin pendientes.</p>
+    </section>
+
+    <section aria-labelledby="t-notas">
+      <h2 id="t-notas">Hoy y ayer</h2>
+      <ol class="notas" id="notas"></ol>
+      <p class="vacio" id="sin-notas" hidden>Todavía no hay notas. Escribe una abajo o pídele a Dex: «anota en la bitácora que ya tomó su medicina».</p>
+    </section>
+
+    <form class="nueva" id="nueva">
+      <select id="in-tipo" aria-label="Tipo">
+        <option value="medicina">Medicina</option>
+        <option value="comida">Comida</option>
+        <option value="cita">Cita</option>
+        <option value="animo">Ánimo</option>
+        <option value="otro">Otro</option>
+        <option value="pendiente">Pendiente</option>
+      </select>
+      <input id="in-texto" maxlength="200" autocomplete="off" placeholder="Anotar algo…" aria-label="Texto">
+      <button type="submit">Anotar</button>
+    </form>
+
+    <footer class="pie">
+      <button type="button" class="enlace" id="ajustes-btn" aria-expanded="false" aria-controls="ajustes">Ajustes</button>
+      <span class="agentes" id="agentes"></span>
+    </footer>
+
+    <form class="ajustes" id="ajustes" hidden>
+      <label>
+        <span>Nombre de la persona</span>
+        <input id="in-nombre" maxlength="30" autocomplete="off" placeholder="Rosa">
+      </label>
+      <button type="submit" class="guardar">Guardar</button>
+      <button type="button" class="enlace" id="ejemplo">Llenar con un ejemplo</button>
+    </form>
+
+    <p class="nota" id="nota" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>
