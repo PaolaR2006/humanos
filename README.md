@@ -181,7 +181,7 @@ La app publicada en Vercel también puede usar el servidor si está encendido en
 
 - **React + Vite**, publicado en **Vercel**
 - **MediaPipe Face Landmarker**: detección de la cara y de 52 expresiones faciales en el navegador
-- **Vapi**: agente de voz que llama, revisa disponibilidad y agenda citas
+- **Vapi**: plataforma del agente de voz que llama, revisa disponibilidad y agenda citas. El agente usa Deepgram para transcribir, GPT-4.1 mini (OpenAI) como modelo y ElevenLabs (voz «Bella») para hablar
 - **Telegram**: mensajes y avisos a los contactos, por medio de un servidor en Python (Flask)
 - **Deska**: dos paneles de la comunidad, uno en vivo con notificaciones y otro con acciones para agentes (MCP)
 - **Web Speech API**: instrucciones en voz alta
